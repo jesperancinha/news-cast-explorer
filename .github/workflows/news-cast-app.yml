@@ -3,6 +3,9 @@ name: news-cast-app
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ '**' ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -33,6 +36,8 @@ jobs:
       run: make build-node && npm i -g jest && make test-node
 
     - name: Coverage Reports
+      continue-on-error: true
+      if: github.ref == 'refs/heads/main' && github.actor != 'dependabot[bot]'
       run: mvn omni-coveragereporter:report
       env:
         CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
