@@ -79,7 +79,7 @@ qa maven:
         - news-cast-explorer-saga-orchestration/target/
         - news-cast-mock/target/
   script:
-    - docker-compose ps
+    - docker compose ps
     - make test-maven
   needs:
     - build maven
@@ -97,7 +97,7 @@ qa node:
         - news-cast-explorer-fe/node_modules/
         - e2e/node_modules/
   script:
-    - docker-compose ps
+    - docker compose ps
     - make test-node
   needs:
     - build node
