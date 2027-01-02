@@ -19,8 +19,8 @@ build-node-docker:
 	touch news-cast-explorer-fe/yarn.lock
 	chmod 777 news-cast-explorer-fe
 	chmod 777 news-cast-explorer-fe/yarn.lock
-	docker-compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml build gui-builder
-	docker-compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from gui-builder gui-builder
+	docker compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml build gui-builder
+	docker compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from gui-builder gui-builder
 	cd news-cast-explorer-fe && [ -d node_modules ] && echo "dist has been created!!" || echo "dist has not been created!!"
 build-node-cypress-docker:
 	cd e2e && [ -d node_modules ] || mkdir node_modules
@@ -28,17 +28,17 @@ build-node-cypress-docker:
 	touch e2e/yarn.lock
 	chmod 777 e2e
 	chmod 777 e2e/yarn.lock
-	docker-compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml build cypress-builder
-	docker-compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from cypress-builder cypress-builder
+	docker compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml build cypress-builder
+	docker compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from cypress-builder cypress-builder
 build-maven-docker:
-	docker-compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml build backend-builder
-	docker-compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from backend-builder backend-builder
+	docker compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml build backend-builder
+	docker compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from backend-builder backend-builder
 qa-maven-docker:
-	docker-compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml build backend-qa
-	docker-compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from backend-qa backend-qa
+	docker compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml build backend-qa
+	docker compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from backend-qa backend-qa
 report-maven-docker:
-	docker-compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml build backend-report
-	docker-compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from backend-report backend-report
+	docker compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml build backend-report
+	docker compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml up --exit-code-from backend-report backend-report
 build-maven:
 	mvn clean install -DskipTests
 build-test:
@@ -53,24 +53,24 @@ local: no-test
 no-test:
 	mvn clean install -DskipTests
 docker-clean:
-	docker-compose -p ${GITHUB_RUN_ID} rm -svf
+	docker compose -p ${GITHUB_RUN_ID} rm -svf
 docker-clean-local:
-	docker-compose rm -svf
+	docker compose rm -svf
 docker-stop-all:
 	docker ps -a --format '{{.ID}}' | xargs -I {} docker stop {}
 dist:
 	cp -r news-cast-explorer-fe/dist docker-files/nginx
 docker: dist
-	docker-compose -p ${GITHUB_RUN_ID} up -d --build --remove-orphans
+	docker compose -p ${GITHUB_RUN_ID} up -d --build --remove-orphans
 docker-local: dist
-	docker-compose up -d --build --remove-orphans
+	docker compose up -d --build --remove-orphans
 docker-logs:
 	cd e2e; \
 	make docker-logs
 docker-clean-build-start: docker-clean b docker
 docker-clean-start: docker-clean docker
 stop:
-	docker-compose -p ${GITHUB_RUN_ID} down --remove-orphans
+	docker compose -p ${GITHUB_RUN_ID} down --remove-orphans
 prune-all: stop
 	docker ps -a --format '{{.ID}}' -q | xargs docker stop
 	docker ps -a --format '{{.ID}}' -q | xargs docker rm
@@ -104,39 +104,39 @@ cypress-firefox-full:
 cypress-edge:
 	cd e2e && make cypress-edge
 docker-action: dist
-	docker-compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml up -d news-cast-postgres news-cast-kafka news-cast-mock news-cast-cdc news-cast-fetcher news-cast-choreography news-cast-orchestration news-cast-fe
+	docker compose -p ${GITHUB_RUN_ID} -f docker-compose.yml -f docker-compose.builder.yml up -d news-cast-postgres news-cast-kafka news-cast-mock news-cast-cdc news-cast-fetcher news-cast-choreography news-cast-orchestration news-cast-fe
 nce-wait:
 	bash nce_wait.sh
 dcd: dc-migration
-	docker-compose -p ${GITHUB_RUN_ID} down --remove-orphans
+	docker compose -p ${GITHUB_RUN_ID} down --remove-orphans
 dcd-local:
-	docker-compose down --remove-orphans
+	docker compose down --remove-orphans
 dcp:
-	docker-compose -p ${GITHUB_RUN_ID} stop
+	docker compose -p ${GITHUB_RUN_ID} stop
 dcup: dcd docker-clean docker nce-wait
 dcup-full-action: dcd docker-clean no-test build-node docker nce-wait
 dcup-full-local: dcd docker-clean-local no-test build-node docker nce-wait
 dcup-action: dcp docker-action nce-wait
 dcup-light: dcd
-	docker-compose -p ${GITHUB_RUN_ID} up -d news-cast-postgres news-cast-kafka
+	docker compose -p ${GITHUB_RUN_ID} up -d news-cast-postgres news-cast-kafka
 build-kafka:
-	docker-compose -p ${GITHUB_RUN_ID} stop news-cast-kafka
-	docker-compose -p ${GITHUB_RUN_ID} rm news-cast-kafka
-	docker-compose -p ${GITHUB_RUN_ID} build --no-cache news-cast-kafka
-	docker-compose -p ${GITHUB_RUN_ID} up -d
+	docker compose -p ${GITHUB_RUN_ID} stop news-cast-kafka
+	docker compose -p ${GITHUB_RUN_ID} rm news-cast-kafka
+	docker compose -p ${GITHUB_RUN_ID} build --no-cache news-cast-kafka
+	docker compose -p ${GITHUB_RUN_ID} up -d
 build-nginx: build-node
-	docker-compose -p ${GITHUB_RUN_ID} stop news-cast-fe
-	docker-compose -p ${GITHUB_RUN_ID} rm news-cast-fe
-	docker-compose -p ${GITHUB_RUN_ID} build --no-cache news-cast-fe
-	docker-compose -p ${GITHUB_RUN_ID} up -d
+	docker compose -p ${GITHUB_RUN_ID} stop news-cast-fe
+	docker compose -p ${GITHUB_RUN_ID} rm news-cast-fe
+	docker compose -p ${GITHUB_RUN_ID} build --no-cache news-cast-fe
+	docker compose -p ${GITHUB_RUN_ID} up -d
 end-logs:
-	docker-compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-postgres
-	docker-compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-mock
-	docker-compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-fetcher
-	docker-compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-cdc
-	docker-compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-orchestration
-	docker-compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-choreography
-	docker-compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-fe
+	docker compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-postgres
+	docker compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-mock
+	docker compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-fetcher
+	docker compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-cdc
+	docker compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-orchestration
+	docker compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-choreography
+	docker compose -p ${GITHUB_RUN_ID} logs --tail 1000 news-cast-fe
 coverage-maven:
 	mvn jacoco:prepare-agent package jacoco:report
 coverage-node:
